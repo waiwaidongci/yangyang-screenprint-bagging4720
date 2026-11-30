@@ -66,4 +66,11 @@ def evaluate(rows, params):
                         "training_count": len(fit), "holdout_count": len(validation),
                         "release_source": "pending" if pending.size else "holdout"},
         "records": records,
+        # Per-member estimates keep the bagging ensemble reusable for batch tank
+        # consolidation, aligned with and in the same order as the release records.
+        "ensemble": {
+            "members": params.members,
+            "ids": [rows[idx]["id"] for idx in indices],
+            "member_strip_ml": [[number(value) for value in row] for row in base_predictions.T],
+        },
     }

@@ -48,6 +48,15 @@ curl --fail http://127.0.0.1:18283/api/auth/login \
 按 `bath_action` 返回分组数量和复核数，可把 `group_totals` 中的键传给 `group` 取得组内分页。各组同时汇总 `predicted_strip_ml`。
 响应包含原始观测批次 SHA-256，便于下游追踪。
 
+## 同批网版合槽
+
+审批通过后，退版台沿用获批运行的袋装样条，把 `combine_standard_batch` 的网版合进一个槽位（`portion_separately` 的网版仍单独分槽）：
+
+1. `POST /api/runs/{id}/bath-plans` 以 `label`、`capacity_ml`（槽限）、`tolerance_pct`（计量容差 %）开计划。同一成员的各版耗液先相加，再取九成分位并加校准余量，按 5 ml 进位得到原配液 `planned_ml`；超过槽限返回 422。同 `label` 重复提交返回同一计划。
+2. `POST /api/bath-plans/{id}/actuals` 补报实耗。完工版计实耗；按计量容差筛掉同批不符成员后，用相符成员重算 `target_ml`。没有相符成员就停配（`stop_reason=no_conforming_members`），需液超槽限就停做余版（`stop_reason=capacity_exceeded`），余版标记 `dropped`。同一网版重复补报相同数值为幂等重放。
+3. `POST /api/bath-plans/{id}/mixes` 凭 `Idempotency-Key` 兑液，已开槽的网版和已兑液留原槽，只补 `target_ml − mixed_ml` 的缺量；重试沿用原凭据返回原兑液记录，不重复兑液。补报与开槽并发时按落账顺序串行生效，未开槽的计划按新估量重排。
+4. `GET /api/bath-plans/{id}` 按槽回读原配液 `planned_ml` 与现行备液量 `mixed_ml`，并含 `target_ml`、相符成员数和网版状态计数。`/screens`、`/events` 提供分页明细，`GET /api/bath-plans` 支持 `run_id`、`state` 筛选。
+
 ## 观测与算法
 
 每行均需提供批次内唯一的 `id`。范围、参数默认值和错误由 `/api/workflow` 与 API 共同约束。

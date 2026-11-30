@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query
 
 from src.cache import client
 from src.database import pool
-from src.domain import contract, decision
+from src.domain import bath, contract, decision
 from src.enums import Role
 from src.models import audit
 from src.principal import require
@@ -30,6 +30,13 @@ def workflow():
         "observation": contract.Observation.model_json_schema(),
         "parameters": contract.Parameters.model_json_schema(),
         "handoff_rule": decision.RULE,
+        "consolidation": {
+            "create": "/api/runs/{run_id}/bath-plans", "resource": "/api/bath-plans",
+            "portion_rule": "sum each ensemble member's screen estimates, then take the 90th "
+                            "percentile plus the calibration buffer",
+            "step_ml": bath.PORTION_STEP_ML,
+            "idempotency": "each tank top-up requires a unique Idempotency-Key",
+        },
     }
 
 

@@ -17,3 +17,14 @@ class RunState(StrEnum):
 class Verdict(StrEnum):
     APPROVE = "approve"
     REJECT = "reject"
+
+
+class BathState(StrEnum):
+    OPEN = "open"
+    STOPPED = "stopped"
+
+
+class BathScreenStatus(StrEnum):
+    PENDING = "pending"
+    DONE = "done"
+    DROPPED = "dropped"

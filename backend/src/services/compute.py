@@ -31,6 +31,7 @@ def process_one():
             "diagnostics": result["diagnostics"],
             "handoff": decision.handoff(result),
             "artifact": {"columns": list(records[0]), "records": records},
+            "ensemble": result["ensemble"],
         }
         json.dumps(report, allow_nan=False)
     except ValueError as error:
